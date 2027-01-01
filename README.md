@@ -15,7 +15,8 @@ The gallery is published via GitHub Pages:
 
 ## Structure
 
-- `index.html` — 3D gallery room (plain CSS 3D and JavaScript, no libraries). Site text is in Spanish.
+- `index.html` — page and controls of the 3D gallery room. Site text is in Spanish.
+- `assets/js/room.js` — the room itself: what hangs where, drawing (plain WebGL, no libraries), and movement.
 - `acerca.html` — artist biography, exhibitions, and education. `about.html` redirects here.
 - `assets/js/gallery.js` — list of paintings (titles, sizes) and the full-size viewer.
 - `images/fulls/` — full-resolution paintings.
@@ -26,8 +27,8 @@ The gallery is published via GitHub Pages:
 
 ## Running locally
 
-This is a static site with no build step. Open `index.html` directly in a browser,
-or serve the folder with any static file server, for example:
+This is a static site with no build step. Serve the folder with any static file server
+(opened straight from disk, browsers block the 3D room from using the images), for example:
 
 ```sh
 python3 -m http.server 8000

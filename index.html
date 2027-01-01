@@ -4,46 +4,32 @@
 <meta charset="utf-8">
 <title>José Gonzales Guzmán: recorrido</title>
 <meta name="description" content="Recorre en 3D una sala con los óleos y acuarelas del pintor boliviano José Gonzales Guzmán.">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@800&family=Alegreya+Sans:wght@500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--ink:#2b1c33;--cream:#fbeccb;--v-bg:#2b1c33;--v-ink:#fbeccb}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;overflow:clip;background:#c0955a;color:var(--ink);font:500 18px/1.4 "Alegreya Sans",Candara,sans-serif}
+body{margin:0;overflow:hidden;background:#c0955a;color:var(--ink);font:500 18px/1.4 "Alegreya Sans",Candara,sans-serif}
 button{font:inherit;color:inherit;cursor:pointer}
 a{color:inherit}
 :focus-visible{outline:3px solid var(--cream);outline-offset:3px}
 
-/* World: origin is the middle of the doorway at eye height; -z runs into the room. */
-#view{position:fixed;inset:0;overflow:clip;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
-#view.drag{cursor:grabbing}
-#world{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
-#world *{position:absolute}
-#world img{position:static}
-.plane{left:0;top:0;width:var(--w);height:var(--h);margin:calc(var(--h)/-2) 0 0 calc(var(--w)/-2);backface-visibility:hidden}
-.wall{background:linear-gradient(#b48a4e,#e0bb7c 22%,#ddb674 72%,#c79a5a 94%,#2f1b17 94% 94.4%,#4a2d23 94.4%)}
-.end{background:linear-gradient(#c0955a,#ebc88c 22%,#e6c081 72%,#cfa365 94%,#2f1b17 94% 94.4%,#4a2d23 94.4%)}
-.floor{background:linear-gradient(90deg,#2b142066,#0000 22% 78%,#2b142066),repeating-linear-gradient(90deg,#351a2599 0 3px,#0000 3px 130px),#7d4a4c;cursor:pointer}
-.ceil{background:linear-gradient(90deg,#8d6232 0 30%,#5c3c2a 30% 30.6%,#fff6dd 30.6% 69.4%,#5c3c2a 69.4% 70%,#8d6232 70%)}
-/* Solid colours in the room end in fa (98%) for the same reason as the controls below. */
-.beam{background:#704728fa}
-.sun{background:radial-gradient(closest-side,#ffe7b070,#ffe7b000)}
-.glow{background:radial-gradient(closest-side,#fff0c4c0,#fff0c400)}
-.shade{background:#2b1c3388;box-shadow:0 0 34px 6px #2b1c3388}
-.sun,.glow,.shade{pointer-events:none}
-.hang{border:0;padding:0;background:none;display:block}
-.hang .face{inset:0;padding:20px;background:linear-gradient(135deg,#5a3828,#2a1816 45%,#3f2620)}
-.hang.paper .face{padding:58px;background:#fbf7ee;border:12px solid #33212c}
-.hang img{display:block;width:100%;height:100%;object-fit:cover;box-shadow:0 0 0 4px #e9c27c;-webkit-user-drag:none}
-.hang.paper img{box-shadow:0 0 0 2px #c9bda7}
-.hang:hover img{filter:brightness(1.07)}
-.card{background:#fdf6e6;padding:9px 18px;font-weight:700;font-size:30px;white-space:nowrap;box-shadow:0 2px 3px #2b1c3366}
-.bench{background:#2a1716fa}.bench.top{background:#6b4330fa}
+#view{position:fixed;inset:0;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#view.drag{cursor:grabbing!important}
+#room{display:block;width:100%;height:100%}
 
-/* On-screen controls. Their backgrounds stay slightly transparent on purpose: Chrome skips
-   drawing behind fully opaque boxes, and gets the area wrong for 3D scenes (holes in the walls). */
+/* Simple picture grid, for browsers without WebGL */
+#grid{display:none}
+.plain{overflow:auto!important;height:auto!important}
+.plain #view,.plain #bar{display:none}
+.plain #intro{position:static;opacity:1}
+.plain #grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:28px;padding:28px max(16px,3vw)}
+#grid button{border:0;background:none;padding:0;text-align:left;font-weight:700}
+#grid img{display:block;width:100%;height:auto;margin-bottom:8px}
+
+/* On-screen controls */
 #intro{position:fixed;left:0;top:0;background:#2b1c33fa;color:var(--cream);padding:clamp(16px,2.4vw,34px) clamp(20px,3vw,44px) clamp(18px,2.6vw,38px) max(16px,3vw);pointer-events:none;transition:opacity .6s}
 #intro h1{font:800 clamp(34px,4.6vw,72px)/.92 Alegreya,Georgia,serif;letter-spacing:-.015em;margin:0;max-width:5em}
 .moved #intro{opacity:0}
@@ -53,7 +39,7 @@ a{color:inherit}
 #say b{display:block;font:800 clamp(21px,2.3vw,31px)/1.1 Alegreya,Georgia,serif}
 #say span{display:block;font-size:16px;opacity:.85}
 #bar button.step{flex:none;min-height:46px;border:1.5px solid var(--cream);background:none;border-radius:99px;padding:0 18px;font-weight:700}
-#bar button.step:hover{background:var(--cream);color:var(--ink)}
+@media(hover:hover){#bar button.step:hover{background:var(--cream);color:var(--ink)}}
 #plan{position:relative;flex:none;width:272px;height:76px;border:1.5px solid #fbeccb80}
 #plan button{position:absolute;width:30px;height:18px;margin:-9px 0 0 -15px;padding:0;border:0;background:none}
 #plan button.up{width:18px;height:30px;margin:-15px 0 0 -9px}
@@ -70,9 +56,10 @@ a{color:inherit}
 </style>
 </head>
 <body>
-<div id="view"><div id="world"></div></div>
+<div id="view"><canvas id="room" role="img" aria-label="Sala de exposición en 3D con los cuadros de José Gonzales Guzmán. Usa los botones Anterior y Siguiente para recorrerla."></canvas></div>
 <header id="intro"><h1>José Gonzales Guzmán</h1></header>
 <a id="about" href="acerca.html">El artista</a>
+<main id="grid"></main>
 <nav id="bar" aria-label="Recorrer la galería">
   <p id="say" aria-live="polite"><b></b><span></span></p>
   <div id="plan" aria-label="Plano de la sala"><i id="you"></i></div>
@@ -81,176 +68,6 @@ a{color:inherit}
   <button class="step" id="next">Siguiente</button>
 </nav>
 <script src="assets/js/gallery.js"></script>
-<script>{
-  const W = 2600, H = 1300, L = 7800;                 // room size, in world pixels
-  const $ = id => document.getElementById(id);
-  const view = $('view'), world = $('world'), plan = $('plan');
-
-  // The route: down the left wall, the far wall, back along the right wall, then the doorway wall.
-  const zAt = i => -1150 - i * 1375;
-  const hang = [
-    ...['01', '05', '11', '03', '08'].map((id, i) => ({ id, side: 'left', x: -W / 2, z: zAt(i), turn: 90 })),
-    { id: '06', side: 'far', x: -325, z: -L, turn: 0, size: 1.3 },
-    { id: 'artista', side: 'far', x: 661, z: -L, turn: 0, size: .7 },
-    ...['10', '04', '07', '02', '09'].map((id, i) => ({ id, side: 'right', x: W / 2, z: zAt(4 - i), turn: -90 })),
-    { id: '12', side: 'door', x: 0, z: 0, turn: 180, size: 1.2 },
-  ];
-  const paper = ['07', '08', '09', '10', '12'];
-  // The portrait hangs like a painting but opens the artist's page.
-  const portrait = { id: 'artista', title: 'El artista', ratio: 447 / 472, mid: 'images/profile.jpg', href: 'acerca.html' };
-  const list = hang.map(h => work(h.id) || portrait);
-  const works = list.filter(w => w !== portrait);
-  const plane = (cls, w, h, t, inside = '') => `<div class="plane ${cls}" style="--w:${w}px;--h:${h}px;transform:${t}">${inside}</div>`;
-  const box = (w, h, d, x, y, z) => [
-    plane('bench', w, h, `translate3d(${x}px,${y}px,${z + d / 2}px)`),
-    plane('bench', w, h, `translate3d(${x}px,${y}px,${z - d / 2}px) rotateY(180deg)`),
-    plane('bench', d, h, `translate3d(${x + w / 2}px,${y}px,${z}px) rotateY(90deg)`),
-    plane('bench', d, h, `translate3d(${x - w / 2}px,${y}px,${z}px) rotateY(-90deg)`),
-    plane('bench top', w, d, `translate3d(${x}px,${y - h / 2}px,${z}px) rotateX(90deg)`)].join('');
-
-  // Everything hung on a wall is painted onto that wall, and the pools of light onto the floor, so the
-  // room has no stacked layers. Chrome mis-sorts 3D layers that nearly touch and then hides or covers
-  // parts of the pictures; for the same reason surfaces stop 2px short of each other.
-  const on = { left: '', right: '', far: '', door: '' };
-  const spot = { left: p => -p.z - 2, right: p => p.z + L - 2, far: p => p.x + W / 2 - 2, door: p => W / 2 - 2 - p.x };
-  const put = (cls, w, h, x, y) => `class="${cls}" style="width:${w}px;height:${h}px;left:${x - w / 2}px;top:${y - h / 2}px"`;
-  hang.forEach((p, i) => {
-    const w = list[i], isPaper = paper.includes(p.id), edge = isPaper ? 140 : 40;
-    const h = (w.ratio < 1 && !w.href ? 800 : 590) * (p.size || 1);
-    p.h = h + edge; p.w = h * w.ratio + edge; p.y = -50;
-    const x = spot[p.side](p), y = H / 2 - 2 + p.y, tag = w.href ? 'a' : 'button';
-    on[p.side] += `<i ${put('glow', p.w * 1.55, H * .9, x, y)}></i><i ${put('shade', p.w, p.h, x, y + 22)}></i>
-      <${tag} ${w.href ? `href="${w.href}" draggable="false"` : ''} ${put(`hang ${isPaper ? 'paper' : ''}`, p.w, p.h, x, y)} tabindex="-1" data-i="${i}" aria-label="${w.title}"><span class="face"><img src="${w.mid}" alt="" draggable="false"></span></${tag}>
-      <div class="card" lang="es" style="left:${x - p.w / 2}px;top:${y + p.h / 2 + 38}px">${w.title}</div>`;
-    const b = document.createElement('button');
-    b.dataset.i = i; b.setAttribute('aria-label', `Ir a ${w.title}`);
-    b.className = p.turn % 180 ? '' : 'up';
-    b.style.left = -p.z / L * 100 + '%'; b.style.top = (p.x / W + .5) * 100 + '%';
-    plan.append(b);
-  });
-  const pools = [0, 1, 2, 3, 4].map(i => `<i ${put('sun', 1500, 1000, W / 2 - 2, zAt(i) + L - 2)}></i>`).join('');
-  let html = plane('wall', L - 4, H - 4, `translate3d(${-W / 2}px,0,${-L / 2}px) rotateY(90deg)`, on.left)
-    + plane('wall', L - 4, H - 4, `translate3d(${W / 2}px,0,${-L / 2}px) rotateY(-90deg)`, on.right)
-    + plane('end', W - 4, H - 4, `translate3d(0,0,${-L}px)`, on.far)
-    + plane('end', W - 4, H - 4, 'rotateY(180deg)', on.door)
-    + plane('floor', W - 4, L - 4, `translate3d(0,${H / 2}px,${-L / 2}px) rotateX(90deg)`, pools)
-    + plane('ceil', W - 4, L - 4, `translate3d(0,${-H / 2}px,${-L / 2}px) rotateX(-90deg)`);
-  for (let i = 0; i < 5; i++) html += plane('beam', W - 8, 70, `translate3d(0,${-H / 2 + 38}px,${zAt(i) - 690}px)`)
-    + plane('beam', W - 8, 70, `translate3d(0,${-H / 2 + 38}px,${zAt(i) - 692}px) rotateY(180deg)`);
-  html += box(330, 120, 900, 0, H / 2 - 63, -2550) + box(330, 120, 900, 0, H / 2 - 63, -5300);
-  world.innerHTML = html;
-
-  // Camera: `cam` is drawn, `aim` is where it is heading. Yaw is unbounded so turns take the short way.
-  const DOOR = { x: 0, y: -20, z: -260, yaw: 0, pitch: 0 };
-  const cam = { ...DOOR }, aim = { ...DOOR }, peek = { x: 0, y: 0 }, drawn = { x: 0, y: 0 };
-  let focus = -1, lens = 1000, raf = 0, last = 0;
-  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-  const rad = d => d * Math.PI / 180;
-  const near = (yaw, from) => yaw + 360 * Math.round((from - yaw) / 360);
-
-  const draw = () => {
-    world.style.transform = `translateZ(${lens}px) rotateX(${cam.pitch + drawn.y}deg) rotateY(${cam.yaw + drawn.x}deg) translate3d(${-cam.x}px,${-cam.y}px,${-cam.z}px)`;
-    $('you').style.cssText = `left:${-cam.z / L * 100}%;top:${(cam.x / W + .5) * 100}%;transform:rotate(${cam.yaw}deg)`;
-  };
-  const tick = t => {
-    const k = calm ? 1 : 1 - Math.exp(-clamp(t - last, 1, 100) / 300);
-    last = t;
-    let moving = 0;
-    const ease = (o, to, key) => { const d = to[key] - o[key]; o[key] += d * k; moving = Math.max(moving, Math.abs(d)); };
-    for (const key in cam) ease(cam, aim, key);
-    ease(drawn, peek, 'x'); ease(drawn, peek, 'y');
-    draw();
-    raf = moving > .02 ? requestAnimationFrame(tick) : 0;
-  };
-  const wake = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } };
-
-  const say = () => {
-    const w = list[focus];
-    const [b, s] = $('say').children;
-    b.textContent = w ? w.title : 'Recorre la galería';
-    const touch = matchMedia('(pointer: coarse)').matches;
-    s.textContent = w === portrait ? (touch ? 'Toca el retrato para conocer su historia' : 'Haz clic en el retrato para conocer su historia')
-      : w ? (touch ? 'Toca el cuadro otra vez para verlo completo' : 'Haz clic otra vez en el cuadro para verlo completo')
-      : touch ? 'Desliza hacia arriba para caminar y hacia los lados para mirar. Toca un cuadro para acercarte.'
-      : 'Usa la rueda para caminar, arrastra para mirar y haz clic en un cuadro para acercarte.';
-    $('open').hidden = !w;
-    $('open').textContent = w === portrait ? 'Conocer' : 'Ampliar';
-    plan.querySelectorAll('button').forEach((e, i) => i === focus ? e.setAttribute('aria-current', 'true') : e.removeAttribute('aria-current'));
-  };
-  const visit = i => {
-    focus = (i + hang.length) % hang.length;
-    const p = hang[focus], free = innerHeight - $('bar').offsetHeight;
-    const d = Math.min(W - 120, lens * Math.max(p.w / (innerWidth * .84), (p.h + 110) / (free * .84))) + 40;
-    aim.x = p.x + Math.sin(rad(p.turn)) * d;
-    aim.z = p.z + Math.cos(rad(p.turn)) * d;
-    aim.y = p.y + 34 + (innerHeight - free) / 2 * d / lens;   // lift the painting clear of the bar
-    aim.yaw = near(-p.turn, aim.yaw); aim.pitch = 0;
-    document.body.classList.add('moved');
-    say(); wake();
-  };
-  const walk = (x, z, yaw) => {
-    focus = -1;
-    aim.x = clamp(x, -W / 2 + 500, W / 2 - 500); aim.z = clamp(z, -L + 1000, DOOR.z); aim.y = DOOR.y; aim.pitch = 0;
-    if (yaw != null) aim.yaw = near(yaw, aim.yaw);
-    document.body.classList.toggle('moved', aim.z < DOOR.z - 20);
-    say(); wake();
-  };
-  // Walk the way you are facing; after visiting a painting, turn back to the room first.
-  const stride = d => focus < 0
-    ? walk(aim.x + Math.sin(rad(aim.yaw)) * d, aim.z - Math.cos(rad(aim.yaw)) * d)
-    : walk(0, aim.z - d, 0);
-  const fit = () => {
-    lens = Math.max(innerWidth, innerHeight) * .72;
-    view.style.perspective = lens + 'px';
-    if (focus >= 0) visit(focus);
-    draw();
-  };
-
-  // Drag looks around; a press that hardly moved counts as a click.
-  let grab = null, dragged = false;
-  // By touch, a vertical swipe walks and a horizontal one looks.
-  view.addEventListener('pointerdown', e => {
-    if (!e.isPrimary) return;
-    grab = { x: e.clientX, y: e.clientY, yaw: aim.yaw, pitch: aim.pitch, touch: e.pointerType === 'touch' }; dragged = false;
-  });
-  addEventListener('pointermove', e => {
-    if (!e.isPrimary) return;
-    if (grab) {
-      const dx = e.clientX - grab.x, dy = e.clientY - grab.y;
-      if (!dragged && Math.hypot(dx, dy) < 7) return;
-      if (!dragged) { grab.walk = grab.touch && Math.abs(dy) > Math.abs(dx); grab.last = e.clientY; }
-      dragged = true; view.classList.add('drag');
-      if (grab.walk) { stride((grab.last - e.clientY) * 2600 / innerHeight); grab.last = e.clientY; return; }
-      aim.yaw = grab.yaw - dx * 90 / Math.max(500, innerWidth * .7);
-      if (!grab.touch) aim.pitch = clamp(grab.pitch + dy * .08, -22, 22);
-    } else if (e.pointerType === 'mouse' && !calm) {
-      peek.x = (e.clientX / innerWidth - .5) * 5; peek.y = -(e.clientY / innerHeight - .5) * 3;
-    }
-    wake();
-  });
-  const drop = () => { grab = null; view.classList.remove('drag'); };
-  addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
-  view.addEventListener('click', e => {
-    if (dragged) return e.preventDefault();
-    const b = e.target.closest('.hang');
-    if (b?.href) return;                                      // the portrait is a plain link
-    if (b) return +b.dataset.i === focus ? openViewer(list[focus].id, works) : visit(+b.dataset.i);
-    if (e.target.classList.contains('floor')) walk(e.offsetX - W / 2, e.offsetY - L);
-  });
-  view.addEventListener('wheel', e => { e.preventDefault(); stride(e.deltaY * (e.deltaMode === 1 ? 50 : 2.4)); }, { passive: false });
-  plan.addEventListener('click', e => { if (e.target.dataset.i) visit(+e.target.dataset.i); });
-  $('next').onclick = () => visit(focus + 1);
-  $('back').onclick = () => visit(focus < 0 ? hang.length - 1 : focus - 1);
-  $('open').onclick = () => list[focus].href ? location.href = list[focus].href : openViewer(list[focus].id, works);
-  addEventListener('keydown', e => {
-    if (document.querySelector('dialog[open]')) return;
-    const act = { ArrowRight: () => $('next').click(), ArrowLeft: () => $('back').click(), ArrowUp: () => stride(500), ArrowDown: () => stride(-500), Escape: () => walk(0, DOOR.z, 0) }[e.key];
-    if (act) { e.preventDefault(); act(); }
-  });
-  addEventListener('resize', fit);
-  fit(); say();
-  const start = list.findIndex(w => '#' + w.id === location.hash);
-  if (start >= 0) visit(start);
-}</script>
+<script src="assets/js/room.js"></script>
 </body>
 </html>
